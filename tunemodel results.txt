@@ -1,0 +1,91 @@
+
+(venv) C:\Users\user\Desktop\shopnexa>python tunemodel.py
+
+======================================================================
+1. LOAD + FEATURE ENGINEERING
+======================================================================
+Features after engineering: 40 (was 29)
+  File "C:\Users\user\Desktop\shopnexa\venv\lib\site-packages\joblib\externals\loky\backend\context.py", line 257, in _count_physical_cores
+    cpu_info = subprocess.run(
+  File "C:\Program Files\Python310\lib\subprocess.py", line 501, in run
+    with Popen(*popenargs, **kwargs) as process:
+  File "C:\Program Files\Python310\lib\subprocess.py", line 966, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "C:\Program Files\Python310\lib\subprocess.py", line 1435, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+Train: (16476, 40) | Test: (2441, 40)
+
+======================================================================
+2. BASELINE XGBOOST (previous config)
+======================================================================
+{'Accuracy': 0.9005, 'Precision': 0.6947, 'Recall': 0.6492, 'F1': 0.6712, 'ROC_AUC': 0.9299}
+
+======================================================================
+3. XGBOOST TUNING (RandomizedSearchCV)
+======================================================================
+Fitting 5 folds for each of 30 candidates, totalling 150 fits
+
+Best params: {'subsample': 0.7, 'reg_lambda': 3.0, 'n_estimators': 600, 'min_child_weight': 2, 'max_depth': 7, 'learning_rate': 0.03, 'gamma': 0, 'colsample_bytree': 0.6}
+Best CV F1 : 0.9438
+Tuned test metrics: {'Accuracy': 0.8992, 'Precision': 0.6858, 'Recall': 0.6571, 'F1': 0.6711, 'ROC_AUC': 0.9334}
+
+======================================================================
+4. THRESHOLD TUNING
+======================================================================
+
+Best threshold for ACCURACY: 0.59 -> acc=0.9025, f1=0.6541
+Best threshold for F1      : 0.45 -> acc=0.9025, f1=0.6753
+
+Metrics at best threshold (0.59): {'Accuracy': 0.9025, 'Precision': 0.7353, 'Recall': 0.589, 'F1': 0.6541, 'ROC_AUC': 0.9334}
+
+======================================================================
+5. SOFT VOTING ENSEMBLE (XGB + RF + ExtraTrees)
+======================================================================
+{'Accuracy': 0.9009, 'Precision': 0.7174, 'Recall': 0.6047, 'F1': 0.6562, 'ROC_AUC': 0.9318}
+
+======================================================================
+6. STACKING ENSEMBLE
+======================================================================
+{'Accuracy': 0.8964, 'Precision': 0.7048, 'Recall': 0.5812, 'F1': 0.637, 'ROC_AUC': 0.9241}
+
+======================================================================
+7. FINAL COMPARISON
+======================================================================
+                  Accuracy  Precision  Recall      F1  ROC_AUC
+Baseline XGB        0.9005     0.6947  0.6492  0.6712   0.9299
+Tuned XGB           0.8992     0.6858  0.6571  0.6711   0.9334
+Tuned XGB+thresh    0.9025     0.7353  0.5890  0.6541   0.9334
+Voting Ensemble     0.9009     0.7174  0.6047  0.6562   0.9318
+Stacking            0.8964     0.7048  0.5812  0.6370   0.9241
+
+Best model by F1: Baseline XGB
+
+======================================================================
+8. CLEAN FP-GROWTH (no 'Purchased' leakage)
+======================================================================
+Frequent itemsets: 167 | Clean rules (lift>1, conf>0.5): 413
+
+Top 10 clean rules:
+                                                        antecedents                                                          consequents  support  confidence     lift
+                                                      (Special_Day)                                       (Returning_Visitor, Month_May) 0.091110    0.890312 3.610053
+                    (High_PageValue, Product_Browser, Info_Visitor)                  (Admin_Heavy, Long_Product_Time, Returning_Visitor) 0.059074    0.734216 3.505910
+                     (Admin_Heavy, Long_Product_Time, Info_Visitor)                 (Returning_Visitor, Product_Browser, High_PageValue) 0.059074    0.542922 3.456630
+                                     (High_PageValue, Info_Visitor) (Admin_Heavy, Product_Browser, Long_Product_Time, Returning_Visitor) 0.059074    0.668831 3.456005
+                  (High_PageValue, Long_Product_Time, Info_Visitor)                    (Admin_Heavy, Product_Browser, Returning_Visitor) 0.059074    0.721722 3.435497
+                                                      (Special_Day)                                                          (Month_May) 0.095862    0.936749 3.434373
+                                   (Returning_Visitor, Special_Day)                                                          (Month_May) 0.091110    0.933669 3.423080
+                  (Returning_Visitor, High_PageValue, Info_Visitor)                    (Admin_Heavy, Product_Browser, Long_Product_Time) 0.059074    0.712451 3.357320
+(Admin_Heavy, Long_Product_Time, Returning_Visitor, High_PageValue)                                      (Product_Browser, Info_Visitor) 0.059074    0.550802 3.352888
+  (Admin_Heavy, Long_Product_Time, Returning_Visitor, Info_Visitor)                                    (Product_Browser, High_PageValue) 0.059074    0.578188 3.339697
+
+Done. Check models/tuning_comparison.csv and model_plots/threshold_curve.png.
+
+(venv) C:\Users\user\Desktop\shopnexa>
+(venv) C:\Users\user\Desktop\shopnexa>
+(venv) C:\Users\user\Desktop\shopnexa>
+(venv) C:\Users\user\Desktop\shopnexa>
+(venv) C:\Users\user\Desktop\shopnexa>
+(venv) C:\Users\user\Desktop\shopnexa>
+(venv) C:\Users\user\Desktop\shopnexa>
+(venv) C:\Users\user\Desktop\shopnexa>
+(venv) C:\Users\user\Desktop\shopnexa>
